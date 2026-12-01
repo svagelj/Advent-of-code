@@ -75,15 +75,10 @@ func initData(fileLines []string) ([]int) {
 	return ids
 }
 
-func solve1(ids []int, printout bool) int {
-
-	if printout {
-		fmt.Println("ids", ids)
-	}
+func countNumberOfOccurrences(ids []int) map[int]int {
 
 	count := make(map[int]int)
 
-	// count the number of occurances of each id in array
 	for i := range ids {
 		val, found := count[ids[i]]
 		if found == true {
@@ -93,43 +88,62 @@ func solve1(ids []int, printout bool) int {
 		}
 	}
 
-	if printout {
-		fmt.Println("final map", count)
-	}
+	return count
+}
 
-	// get three most common ids
-	commonThreeIds := []int {}
-	commonThreeNumber := []int {}
+func getMostCommonIds(countMap map[int]int) []int {
 
+	commonIds := []int {}
+	commonNumbers := []int {}
 	nBest := 3
-	for k,v := range count {
-		if len(commonThreeIds) < nBest {
-			commonThreeIds = append(commonThreeIds, k)
-			commonThreeNumber = append(commonThreeNumber, v)
+	
+	for k,v := range countMap {
+		if len(commonIds) < nBest {
+			commonIds = append(commonIds, k)
+			commonNumbers = append(commonNumbers, v)
 		} else {
 			// find arg of min number
 			minArg := 0
-			minVal := commonThreeNumber[0]
-			for i := range len(commonThreeNumber[1:]) {
-				if commonThreeNumber[i+1] < minVal {
+			minVal := commonNumbers[0]
+			for i := range len(commonNumbers[1:]) {
+				if commonNumbers[i+1] < minVal {
 					minArg = i+1
-					minVal = commonThreeNumber[i+1]
+					minVal = commonNumbers[i+1]
 				}
 			}
 
 			// Replace the smallest one with current one if current is bigger than smaller one
 			if minVal < v {
-				commonThreeIds[minArg] =  k
-				commonThreeNumber[minArg] = v
+				commonIds[minArg] =  k
+				commonNumbers[minArg] = v
 			}
 		}
 	}
 
-	fmt.Println("most common", commonThreeIds, commonThreeNumber)
+	fmt.Println("  most common", commonIds, commonNumbers)
+	
+	return commonIds
+}
+
+func solve1(ids []int, printout bool) int {
+
+	if printout {
+		fmt.Println("ids", ids)
+	}
+
+	// count the number of occurrences of each id in array
+	count := countNumberOfOccurrences(ids)
+
+	if printout {
+		fmt.Println("count map", count)
+	}
+
+	// get three most common ids
+	commonIds := getMostCommonIds(count)
 
 	mult := 1
-	for i := range commonThreeIds {
-		mult = mult * commonThreeIds[i]
+	for i := range commonIds {
+		mult = mult * commonIds[i]
 	}
 
 	return mult
@@ -137,13 +151,66 @@ func solve1(ids []int, printout bool) int {
 
 //----------------------------------------
 
+func getLeastCommonIds(countMap map[int]int) []int {
+
+	commonIds := []int {}
+	commonNumbers := []int {}
+	nBest := 3
+
+	for k,v := range countMap {
+		if len(commonIds) < nBest {
+			commonIds = append(commonIds, k)
+			commonNumbers = append(commonNumbers, v)
+		} else {
+			// find arg of min number
+			maxArg := 0
+			maxVal := commonNumbers[0]
+			for i := range len(commonNumbers[1:]) {
+				if commonNumbers[i+1] > maxVal {
+					maxArg = i+1
+					maxVal = commonNumbers[i+1]
+				}
+			}
+
+			// Replace the smallest one with current one if current is bigger than smaller one
+			if maxVal > v {
+				commonIds[maxArg] =  k
+				commonNumbers[maxArg] = v
+			}
+		}
+	}
+
+	fmt.Println("  least common", commonIds, commonNumbers)
+	
+	return commonIds
+}
+
 func solve2(ids []int, printout bool) int {
 
 	if printout {
 		fmt.Println("ids:", ids)
 	}
 
-	return -1
+	if printout {
+		fmt.Println("ids", ids)
+	}
+
+	// count the number of occurrences of each id in array
+	count := countNumberOfOccurrences(ids)
+
+	if printout {
+		fmt.Println("count map", count)
+	}
+
+	// get three most common ids
+	commonIds := getLeastCommonIds(count)
+
+	mult := 1
+	for i := range commonIds {
+		mult = mult * commonIds[i]
+	}
+
+	return mult
 }
 
 func main() {
@@ -167,13 +234,13 @@ func main() {
 
 	// ---------------------------------------------
 
-	// fmt.Println()
-	// fmt.Println("=== Part 2 ===")
-	// sol2_1_test := solve2(idsTest1, true)
-	// fmt.Println("Test solution 2 =", sol2_1_test, "->", checkSolution(sol2_1_test, testSolution2))
+	fmt.Println()
+	fmt.Println("=== Part 2 ===")
+	sol2_1_test := solve2(idsTest1, true)
+	fmt.Println("Test solution 2 =", sol2_1_test, "->", checkSolution(sol2_1_test, testSolution2))
 
-	// t1 = time.Now()
-	// sol2 := solve2(nodes1, false)
-	// dur = time.Since(t1)
-	// fmt.Println("Solution part 2 =", sol2, "(ET =", dur, ")")
+	t1 = time.Now()
+	sol2 := solve2(ids1, false)
+	dur = time.Since(t1)
+	fmt.Println("Solution part 2 =", sol2, "(ET =", dur, ")")
 }
