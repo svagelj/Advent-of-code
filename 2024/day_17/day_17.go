@@ -337,7 +337,9 @@ func solve2(registers []int, program []int, printout bool) int {
 	programCopy := append([]int{}, program...)
 	delta := 1000000
 
-	k := 0
+	k := 300000000000000
+	// k := 30000000000000
+	// k := 100000000000000
 	for k < 999999999999999999 {
 		programPointer := 0
 		res := []int {}
