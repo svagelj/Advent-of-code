@@ -30,6 +30,16 @@ func GetIndexInt2D(array [][]int, element []int) int {
 	return -1
 }
 
+func GetIndexRuneArray(array []rune, element rune) int {
+	for i := range array {
+		if array[i] == element {
+			return i
+		}
+	}
+
+	return -1
+}
+
 func GetIndexString(myString string, element string) int {
 	for i := range myString {
 		if myString[i] == element[0] {

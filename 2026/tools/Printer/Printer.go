@@ -2,7 +2,7 @@ package tools
 
 import (
 	"fmt"
-	Array "aoc_2025/tools/Array"
+	Array "aoc_2026/tools/Array"
 )
 
 // Functions with names starting with upper case are exported
