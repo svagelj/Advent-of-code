@@ -24,8 +24,13 @@ var testData12 = []string {"roygbv",}
 var testData13 = []string {"vbgyor",}
 var testData14 = []string {"vvvvvv",}
 
+var testData21 = []string {"rybryb",}
+var testData22 = []string {"vrvbvg",}
+var testData23 = []string {"groovyyoyo",}
+var testData24 = []string {"roygbvroygbvroygbv",}
+
 var testSolution11, testSolution12, testSolution13, testSolution14 = 16, 11, 30, 35
-var testSolution2 = -1
+var testSolution21, testSolution22, testSolution23, testSolution24 = 32, 33, 55, 103
 
 //------------------------------------------------------
 
@@ -98,13 +103,93 @@ func solve1(instructions string, printout bool) int {
 
 //----------------------------------------
 
-func solve2(ids []int, printout bool) int {
+func getInstructionsMap(instructions string) (map[string]int) {
 
-	if printout {
-		fmt.Println("ids:", ids)
+	instructionsMap := make(map[string]int)
+
+	for i := range instructions {
+		value, ok := instructionsMap[string(instructions[i])]
+		if ok == true {
+			instructionsMap[string(instructions[i])] = value + 1
+		} else {
+			instructionsMap[string(instructions[i])] = 1
+		}
 	}
 
-	sum := -1
+	return instructionsMap
+}
+
+func solve2(instructions string, printout bool) int {
+
+	if printout {
+		fmt.Println("instructions:", instructions)
+	}
+
+	nInstructions := len(instructions)
+
+	// waypoints are infinite repeating pattern (a circle)
+	waypoints := []string {"r", "o", "y", "g", "b", "v"}
+	nWaypoints := len(waypoints)
+	fmt.Printf("waypoints %#v, %#v, %s \n", nInstructions, nWaypoints, waypoints)
+
+	instructionsMap := getInstructionsMap(instructions)
+	fmt.Println("map", instructionsMap)
+	
+	// Go through all instructions
+	sum := 0
+	currPos := waypoints[0]
+	for range nInstructions {
+		// fmt.Println(i, currPos, instructionsMap, len(instructionsMap), sum)
+
+		// Exit condition
+		if len(instructionsMap) == 0 {
+			break
+		}
+
+		// If there are more same positions available in the map
+		value, ok := instructionsMap[currPos]
+		if ok == true {
+			sum = sum + nWaypoints*value
+			delete(instructionsMap, currPos)
+			continue
+		} else {
+			// find index of current position on waypoint list
+			currInd := Array.GetIndexStringArray(waypoints, currPos)
+
+			dist := -1
+			nextInd := -999
+
+			// find next position
+			for j := range nWaypoints-1 {
+				nextInd = currInd-1 - j
+				if nextInd < 0 {
+					nextInd = nWaypoints + nextInd
+				}
+
+				value, ok := instructionsMap[waypoints[nextInd]]
+				// fmt.Println("   ", j, nextInd, waypoints[nextInd])
+				if ok {
+					dist = nWaypoints-1 - j
+					instructionsMap[waypoints[nextInd]] = value - 1
+					break
+				}
+			}
+
+			// fmt.Println("  currInd, nextInd", currInd, nextInd, "->", dist)
+
+			if dist < 1 {
+				panic("distance is not found")
+			}
+
+
+
+			// update current position
+			currPos = waypoints[nextInd]
+			sum = sum + dist
+		}
+
+	}
+	
 	return sum
 }
 
@@ -118,7 +203,7 @@ func main() {
 
 	fileName := "day_02_data.txt"
 	fileData := rw.ReadFile(fileName)
-	ids1 := initData(fileData)
+	instructions := initData(fileData)
 
 	// ---------------------------------------------
 	fmt.Println("=== Part 1 ===")
@@ -132,19 +217,31 @@ func main() {
 	fmt.Println("Test solution 1.4 =", sol1_4_test, "->", checkSolution(sol1_4_test, testSolution14))
 
 	t1 := time.Now()
-	sol1 := solve1(ids1, false)
+	sol1 := solve1(instructions, false)
 	dur := time.Since(t1)
 	fmt.Println("\nSolution part 1 =", sol1, "(ET =", dur, ")")
 
 	// ---------------------------------------------
 
-	// fmt.Println()
-	// fmt.Println("=== Part 2 ===")
-	// sol2_1_test := solve2(idsTest1, true)
-	// fmt.Println("Test solution 2 =", sol2_1_test, "->", checkSolution(sol2_1_test, testSolution2))
+	// data gathering and parsing
+	instructionsTest21 := initData(testData21)
+	instructionsTest22 := initData(testData22)
+	instructionsTest23 := initData(testData23)
+	instructionsTest24 := initData(testData24)
 
-	// t1 = time.Now()
-	// sol2 := solve2(ids1, false)
-	// dur = time.Since(t1)
-	// fmt.Println("Solution part 2 =", sol2, "(ET =", dur, ")")
+	fmt.Println()
+	fmt.Println("=== Part 2 ===")
+	sol2_1_test := solve2(instructionsTest21, true)
+	fmt.Println("Test solution 2 =", sol2_1_test, "->", checkSolution(sol2_1_test, testSolution21))
+	sol2_2_test := solve2(instructionsTest22, true)
+	fmt.Println("Test solution 2 =", sol2_2_test, "->", checkSolution(sol2_2_test, testSolution22))
+	sol2_3_test := solve2(instructionsTest23, true)
+	fmt.Println("Test solution 2 =", sol2_3_test, "->", checkSolution(sol2_3_test, testSolution23))
+	sol2_4_test := solve2(instructionsTest24, true)
+	fmt.Println("Test solution 2 =", sol2_4_test, "->", checkSolution(sol2_4_test, testSolution24))
+
+	t1 = time.Now()
+	sol2 := solve2(instructions, false)
+	dur = time.Since(t1)
+	fmt.Println("Solution part 2 =", sol2, "(ET =", dur, ")")
 }
