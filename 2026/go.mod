@@ -1,6 +1,6 @@
 module aoc_2026
 
-go 1.25.6
+go 1.27.4
 
 require (
 	codeberg.org/go-fonts/liberation v0.5.0 // indirect
