@@ -27,7 +27,24 @@ var testData1 = []string{
 	"???",
 }
 
-var testSolution1, testSolution2 = 16, -1
+var testData2 = []string{
+	"rro??",
+	"?g",
+	"?g???",
+	"??r?????",
+	"??g?",
+	"??",
+	"yy?v?o",
+	"???v",
+	"b?g??",
+	"?y??v?or",
+	"????r?o",
+	"??",
+	"?????",
+	"?r??v?r",
+}
+
+var testSolution1, testSolution2 = 16, 16
 
 //------------------------------------------------------
 
@@ -69,9 +86,15 @@ func processOnePattern(pattern string, elements []string) int {
 
 	// Solve some edge cases first
 	nKnown := 0
+	// firstKnownInd := -1
+	// lastKnownInd := -1
 	for i := range pattern {
 		if string(pattern[i]) != "?" {
 			nKnown = nKnown + 1
+			// if firstKnownInd == -1 {
+			// 	firstKnownInd = i
+			// }
+			// lastKnownInd = i
 		}
 	}
 
@@ -103,6 +126,7 @@ func processOnePattern(pattern string, elements []string) int {
 		if test == true {
 			return len(currInstr)
 		}
+		// fmt.Println("curr", currInstr, "failed test")
 
 		// Modify current instructions and append to queue
 		if len(currInstr) < len(pattern) {
@@ -117,9 +141,11 @@ func processOnePattern(pattern string, elements []string) int {
 		}
 
 		if len(queue) == 0 {
+			// fmt.Println("Queue is empty", queue)
 			break
 		}
 	}
+	// fmt.Println("after queue", queue)
 
 	return -1
 }
@@ -149,13 +175,79 @@ func solve1(patterns []string, printout bool) int {
 
 //----------------------------------------
 
-func solve2(treeList [][]int, treeMap [][]string, printout bool) int {
+func processOnePattern2(pattern string) int {
 
-	if printout {
-		fmt.Println("tree list", treeList)
+	// Solution idea:
+	// Divide the whole pattern by increasingly larger number of equal substrings
+	// Current size of substring is a solution if
+	// 		all substrings are the same, ignoring ?
+	//	or
+	// 		i-th element of each substring is the same or ?
+	//
+	//		x1 y1 z1 x2 y2 z2 ...:
+	//		x1 y1 z1
+	//		x2 y2 z2
+	// 		...
+	//		x1 == x2 and y1 == y2 and z1 == z2 and ...
+
+	N := len(pattern)
+
+	for substringSize := range len(pattern) - 1 {
+
+		size := substringSize + 1
+		stopThisSize := false
+
+		// i is i-th element in substring
+		for i := range size {
+
+			// j is j-th substring in the original pattern
+			curr := ""
+			for j := 0; j < N; j = j + size {
+				if i+j >= N {
+					// We have to break because we jump by size and thus often leave original pattern size
+					break
+				}
+
+				if curr == "" && string(pattern[j+i]) != "?" {
+					curr = string(pattern[i+j])
+				} else {
+					if string(pattern[i+j]) != "?" && string(pattern[i+j]) != curr {
+						// break from this size
+						stopThisSize = true
+						break
+					}
+				}
+			}
+
+			if stopThisSize {
+				break
+			}
+		}
+
+		if stopThisSize == false {
+			return size
+		}
+
 	}
 
-	sum := -1
+	return -2
+}
+
+func solve2(patterns []string, printout bool) int {
+
+	if printout {
+		fmt.Println("patterns", patterns)
+	}
+
+	pattern := ""
+	for i := range patterns {
+		pattern = pattern + patterns[i]
+	}
+	if printout {
+		fmt.Println("Final pattern", len(pattern), pattern)
+	}
+
+	sum := processOnePattern2(pattern)
 
 	return sum
 }
@@ -181,15 +273,15 @@ func main() {
 
 	// ---------------------------------------------
 
-	// treeListTest2, treeMapTest2 := initData(testData2)
+	patternsTest2 := initData(testData2)
 
-	// fmt.Println()
-	// fmt.Println("=== Part 2 ===")
-	// sol2_1_test := solve2(treeListTest21, treeMapTest21, true)
-	// fmt.Println("Test solution 2 =", sol2_1_test, "->", checkSolution(sol2_1_test, testSolution2))
+	fmt.Println()
+	fmt.Println("=== Part 2 ===")
+	sol2_1_test := solve2(patternsTest2, true)
+	fmt.Println("Test solution 2 =", sol2_1_test, "->", checkSolution(sol2_1_test, testSolution2))
 
-	// t1 = time.Now()
-	// sol2 := solve2(instructions, false)
-	// dur = time.Since(t1)
-	// fmt.Println("Solution part 2 =", sol2, "(ET =", dur, ")")
+	t1 = time.Now()
+	sol2 := solve2(patterns, false)
+	dur = time.Since(t1)
+	fmt.Println("Solution part 2 =", sol2, "(ET =", dur, ")")
 }
